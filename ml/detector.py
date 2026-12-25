@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,28 @@ from ml.constants import (
 
 DEFAULT_WEIGHTS_PATH = "ml/weights/yolo26n.pt"
 DEFAULT_CONFIDENCE = 0.35
+DEFAULT_FALLBACK_VIDEO_FPS = 30.0
+
+
+def validate_sampling_params(sample_fps: float, window_seconds: float) -> tuple[float, float]:
+    """Validate positive finite video sampling parameters."""
+    for name, value in (("sample_fps", sample_fps), ("window_seconds", window_seconds)):
+        if (
+            not isinstance(value, (int, float))
+            or isinstance(value, bool)
+            or not math.isfinite(value)
+            or value <= 0
+        ):
+            raise ValueError(f"{name} must be a positive finite number, got {value!r}")
+    return float(sample_fps), float(window_seconds)
+
+
+def _write_snapshot(save_path: str | Path, annotated_frame: np.ndarray) -> Path:
+    output_path = Path(save_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if not cv2.imwrite(str(output_path), annotated_frame):
+        raise OSError(f"Failed to write annotated snapshot to {output_path}")
+    return output_path
 
 
 def _validate_dimensions(width: int, height: int) -> None:
@@ -250,16 +273,126 @@ class VehicleDetector:
                 out_of_zone_detections=filtered["out_of_zone_detections"],
             )
             if save_path is not None:
-                output_path = Path(save_path)
-                output_path.parent.mkdir(parents=True, exist_ok=True)
-                if not cv2.imwrite(str(output_path), annotated_frame):
-                    raise OSError(f"Failed to write annotated snapshot to {output_path}")
+                _write_snapshot(save_path, annotated_frame)
 
         return {
             "vehicle_counts": filtered["vehicle_counts"],
             "avg_confidence": filtered["avg_confidence"],
             "total_vehicles": filtered["total_vehicles"],
             "annotated_frame": annotated_frame,
+        }
+
+    def count_video_window(
+        self,
+        source_path: str | Path,
+        normalized_polygon: Sequence[Sequence[float]],
+        sample_fps: float = 2.0,
+        window_seconds: float = 5.0,
+        conf: float | None = None,
+        save_path: str | Path | None = None,
+    ) -> dict[str, Any]:
+        """Sample a video over a time window, average per-class counts, and save 1 snapshot."""
+        validated_fps, validated_window = validate_sampling_params(
+            sample_fps, window_seconds
+        )
+        if conf is not None and not (0.0 < float(conf) <= 1.0):
+            raise ValueError(f"Confidence threshold must be in (0.0, 1.0], got {conf}")
+
+        path = Path(source_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"Video source not found or is not a file: {path}")
+
+        count_sums: dict[str, int] = {label: 0 for label in VEHICLE_LABELS}
+        frame_confidences: list[float] = []
+        frames_sampled = 0
+        best_frame: np.ndarray | None = None
+        best_total = -1
+
+        cap: cv2.VideoCapture | None = None
+        try:
+            cap = cv2.VideoCapture(str(path))
+            if not cap.isOpened():
+                raise RuntimeError(f"Failed to open video source: {path}")
+
+            native_fps = cap.get(cv2.CAP_PROP_FPS)
+            if not math.isfinite(native_fps) or native_fps <= 0:
+                native_fps = DEFAULT_FALLBACK_VIDEO_FPS
+
+            stride = max(1, int(round(native_fps / validated_fps)))
+            window_frames = max(1, int(round(native_fps * validated_window)))
+
+            frame_idx = 0
+            while frame_idx < window_frames:
+                if not cap.grab():
+                    break
+
+                if frame_idx % stride == 0:
+                    ok, frame = cap.retrieve()
+                    if not ok or frame is None:
+                        break
+
+                    result = self.count_frame(
+                        frame=frame,
+                        normalized_polygon=normalized_polygon,
+                        conf=conf,
+                        annotate=False,
+                        save_path=None,
+                    )
+                    frames_sampled += 1
+
+                    for label in VEHICLE_LABELS:
+                        count_sums[label] += int(result["vehicle_counts"][label])
+
+                    total = int(result["total_vehicles"])
+                    if total > 0:
+                        frame_confidences.append(float(result["avg_confidence"]))
+
+                    if best_total <= 0 and total == 0:
+                        best_frame = frame.copy()
+                        best_total = 0
+                    elif total > best_total:
+                        best_frame = frame.copy()
+                        best_total = total
+
+                frame_idx += 1
+        except cv2.error as exc:
+            raise RuntimeError(
+                f"OpenCV error reading video source {path}: {exc}"
+            ) from exc
+        finally:
+            if cap is not None:
+                cap.release()
+
+        if frames_sampled == 0 or best_frame is None:
+            raise RuntimeError(f"Video source yielded zero readable frames: {path}")
+
+        snapshot_str: str | None = None
+        if save_path is not None:
+            self.count_frame(
+                frame=best_frame,
+                normalized_polygon=normalized_polygon,
+                conf=conf,
+                annotate=True,
+                save_path=save_path,
+            )
+            snapshot_str = str(save_path)
+
+        averaged_counts = {
+            label: int(round(count_sums[label] / frames_sampled))
+            for label in VEHICLE_LABELS
+        }
+        avg_confidence = (
+            round(sum(frame_confidences) / len(frame_confidences), 2)
+            if frame_confidences
+            else 0.0
+        )
+
+        return {
+            "vehicle_counts": averaged_counts,
+            "avg_confidence": avg_confidence,
+            "total_vehicles": sum(averaged_counts.values()),
+            "frames_sampled": frames_sampled,
+            "snapshot_path": snapshot_str,
         }
 
 
