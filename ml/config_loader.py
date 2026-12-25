@@ -136,3 +136,17 @@ def load_zones_config(path: Path | str | None = None) -> dict[str, list[list[flo
     """Load and validate zones.json."""
     target = DEFAULT_ZONES_CONFIG_PATH if path is None else Path(path)
     return validate_zones_config(_load_json_dict(target))
+
+
+def save_zones_config(
+    zones: Mapping[str, Any],
+    path: Path | str | None = None,
+) -> dict[str, list[list[float]]]:
+    """Validate and write normalized waiting-zone polygons to zones.json."""
+    validated = validate_zones_config(zones)
+    target = DEFAULT_ZONES_CONFIG_PATH if path is None else Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("w", encoding="utf-8") as fh:
+        json.dump(validated, fh, indent=4)
+        fh.write("\n")
+    return validated

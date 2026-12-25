@@ -1,1 +1,8 @@
+# Install CPU-only PyTorch first so CUDA libraries are not downloaded:
+#   .venv/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   .venv/bin/pip install -r requirements.txt
+torch
+torchvision
+ultralytics
+opencv-python
 pytest
