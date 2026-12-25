@@ -2,51 +2,126 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* Semantic theme tokens using space-separated RGB channels for Tailwind opacity modifiers.
+   Add future themes via additional [data-theme="..."] blocks with zero component edits. */
+:root,
+[data-theme='dim'] {
   color-scheme: dark;
+
+  --bg-base: 42 48 60;
+  --bg-recessed: 36 41 51;
+  --bg-inset: 30 35 42;
+  --bg-card: 47 54 68;
+  --bg-card-hover: 53 61 77;
+  --border-color: 166 173 187;
+
+  --text-primary: 220 227 238;
+  --text-secondary: 166 173 187;
+  --text-muted: 127 138 156;
+
+  --accent: 159 232 141;
+  --accent-fg: 24 36 22;
+  --info: 56 189 248;
+
+  --signal-green: 34 197 94;
+  --signal-green-text: 134 239 172;
+  --signal-amber: 245 158 11;
+  --signal-amber-text: 252 211 77;
+  --signal-red: 239 68 68;
+  --signal-red-text: 252 165 165;
+  --signal-off: 58 66 82;
 }
 
-html,
-body,
-#root {
-  min-height: 100%;
-  background: #07080a;
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: rgb(var(--bg-base));
+    color: rgb(var(--text-primary));
+  }
+
+  body {
+    margin: 0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.25);
+    color: rgb(var(--text-primary));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
 }
 
-body {
-  margin: 0;
-  color: #fff;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+/* Native <dialog> modal scroll containment & backdrop styling */
+dialog:modal {
+  overscroll-behavior: contain;
+  color: rgb(var(--text-primary));
+  background: transparent;
+  border: none;
+  padding: 0;
+  max-width: calc(100vw - 2rem);
 }
 
-::selection {
-  background: rgba(255, 255, 255, 0.18);
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(var(--bg-inset) / 0.72);
+  backdrop-filter: blur(4px);
 }
 
-/* Page-wide fine film grain (static SVG turbulence) */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Post-interaction form validation styling (:user-invalid avoids premature load errors) */
+.field-input:user-invalid {
+  border-color: rgb(var(--signal-red) / 0.75);
+  background-color: rgb(var(--signal-red) / 0.08);
 }
 
-.hero-text-shadow {
-  text-shadow: 0 2px 28px rgba(0, 0, 0, 0.6), 0 0 2px rgba(0, 0, 0, 0.25);
+.field-input:user-invalid + .field-error-msg {
+  display: block;
 }
 
-/* Slim scrollbars inside the dashboard window */
-.thin-scroll::-webkit-scrollbar {
+.field-error-msg {
+  display: none;
+}
+
+/* Traffic signal lens glows */
+.signal-glow-green {
+  box-shadow: 0 0 14px rgb(var(--signal-green) / 0.55);
+}
+
+.signal-glow-amber {
+  box-shadow: 0 0 14px rgb(var(--signal-amber) / 0.55);
+}
+
+.signal-glow-red {
+  box-shadow: 0 0 14px rgb(var(--signal-red) / 0.55);
+}
+
+/* Subtle scrollbar styling */
+.ops-scroll::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
-.thin-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+
+.ops-scroll::-webkit-scrollbar-thumb {
+  background: rgb(var(--border-color) / 0.22);
   border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

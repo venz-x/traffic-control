@@ -1,38 +1,51 @@
-import { useEffect } from "react";
-import {
-    BrowserRouter,
-    Navigate,
-    Route,
-    Routes,
-    useLocation,
-} from "react-router-dom";
-import { MotionConfig } from "framer-motion";
-import Navbar from "./components/Navbar";
-import Home from "./pages/Home";
-import SignIn from "./pages/SignIn";
-import SignUp from "./pages/SignUp";
-
-function ScrollToTop() {
-    const { pathname, hash } = useLocation();
-    useEffect(() => {
-        if (!hash) window.scrollTo(0, 0);
-    }, [pathname, hash]);
-    return null;
-}
+import { useEffect, useState } from 'react';
+import AdminConfigPanel from './components/AdminConfigPanel';
+import AlertBanners from './components/AlertBanners';
+import HeaderBar from './components/HeaderBar';
+import HistoryAuditTabs from './components/HistoryAuditTabs';
+import IntersectionVisualizer from './components/IntersectionVisualizer';
+import LaneGrid from './components/LaneGrid';
+import LoginDialog from './components/LoginDialog';
+import OperatorControls from './components/OperatorControls';
+import ToastStack from './components/ToastStack';
+import { useTrafficStore } from './store/useTrafficStore';
 
 export default function App() {
-    return (
-        <MotionConfig reducedMotion="user">
-            <BrowserRouter>
-                <ScrollToTop />
-                <Navbar />
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/signin" element={<SignIn />} />
-                    <Route path="/signup" element={<SignUp />} />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-            </BrowserRouter>
-        </MotionConfig>
-    );
+  const [loginOpen, setLoginOpen] = useState(false);
+
+  useEffect(() => {
+    const store = useTrafficStore.getState();
+    store.bootstrap();
+    return () => {
+      useTrafficStore.getState().disconnectWs();
+    };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-base text-primary">
+      <HeaderBar onOpenLogin={() => setLoginOpen(true)} />
+
+      <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <AlertBanners />
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <IntersectionVisualizer />
+          </div>
+          <div className="lg:col-span-4">
+            <OperatorControls onOpenLogin={() => setLoginOpen(true)} />
+          </div>
+        </div>
+
+        <LaneGrid />
+
+        <HistoryAuditTabs />
+
+        <AdminConfigPanel />
+      </main>
+
+      <LoginDialog open={loginOpen} onClose={() => setLoginOpen(false)} />
+      <ToastStack />
+    </div>
+  );
 }
