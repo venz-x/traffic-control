@@ -5,4 +5,18 @@ torch
 torchvision
 ultralytics
 opencv-python
+
+# Backend (FastAPI + async PostgreSQL + Auth)
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]>=2.0
+psycopg[binary]
+alembic
+pydantic-settings
+pwdlib[argon2]
+pyjwt
+httpx
+
+# Testing
 pytest
+pytest-asyncio
