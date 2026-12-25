@@ -1,0 +1,72 @@
+{
+    "junction_id": "JUNC-01",
+    "cycle_id": "2026-12-25T10:00:00Z",
+    "cycle_seconds": 300,
+    "yellow_s": 4,
+    "all_red_s": 2,
+    "priority_order": ["east", "north", "south", "west"],
+    "lanes": {
+        "north": {
+            "vehicle_counts": {
+                "bicycle": 0,
+                "car": 18,
+                "motorcycle": 10,
+                "bus": 4,
+                "truck": 0
+            },
+            "pcu_score": 35.0,
+            "green_s": 93,
+            "phase_total_s": 99,
+            "clamped": null
+        },
+        "south": {
+            "vehicle_counts": {
+                "bicycle": 0,
+                "car": 10,
+                "motorcycle": 6,
+                "bus": 1,
+                "truck": 1
+            },
+            "pcu_score": 19.5,
+            "green_s": 52,
+            "phase_total_s": 58,
+            "clamped": null
+        },
+        "east": {
+            "vehicle_counts": {
+                "bicycle": 0,
+                "car": 24,
+                "motorcycle": 12,
+                "bus": 2,
+                "truck": 2
+            },
+            "pcu_score": 43.0,
+            "green_s": 115,
+            "phase_total_s": 121,
+            "clamped": null
+        },
+        "west": {
+            "vehicle_counts": {
+                "bicycle": 0,
+                "car": 4,
+                "motorcycle": 4,
+                "bus": 0,
+                "truck": 0
+            },
+            "pcu_score": 6.0,
+            "green_s": 16,
+            "phase_total_s": 22,
+            "clamped": null
+        }
+    },
+    "data_quality": {
+        "avg_detection_confidence": 0.81,
+        "camera_status": {
+            "north": "ok",
+            "south": "ok",
+            "east": "ok",
+            "west": "ok"
+        },
+        "fallback_mode": false
+    }
+}

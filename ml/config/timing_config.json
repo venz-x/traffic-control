@@ -1,0 +1,14 @@
+{
+    "pcu_weights": {
+        "bicycle": 0.2,
+        "motorcycle": 0.5,
+        "car": 1.0,
+        "bus": 3.0,
+        "truck": 3.5
+    },
+    "cycle_seconds": 300,
+    "yellow_s": 4,
+    "all_red_s": 2,
+    "min_green_s": 15,
+    "max_green_s": 120
+}

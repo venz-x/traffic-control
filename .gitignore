@@ -1,0 +1,22 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python & testing
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ML weights, media & generated snapshots
+*.pt
+*.mp4
+*.avi
+*.mov
+ml/snapshots/*.jpg
+ml/snapshots/*.png
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
