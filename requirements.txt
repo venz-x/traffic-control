@@ -9,6 +9,7 @@ opencv-python
 # Backend (FastAPI + async PostgreSQL + Auth)
 fastapi
 uvicorn[standard]
+python-multipart
 sqlalchemy[asyncio]>=2.0
 psycopg[binary]
 alembic
