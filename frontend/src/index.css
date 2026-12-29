@@ -30,6 +30,23 @@
   --signal-red: 239 68 68;
   --signal-red-text: 252 165 165;
   --signal-off: 58 66 82;
+
+  /* V2 hardware module & PCB trace tokens (RGB channels for Tailwind opacity modifiers) */
+  --hw-chassis: 40 46 58;
+  --hw-chassis-elevated: 49 56 70;
+  --hw-skirt: 31 36 46;
+  --hw-oled: 20 24 31;
+  --hw-keycap: 34 40 51;
+  --hw-pad-gold: 217 154 58;
+  --hw-trace-mint: 134 239 172;
+  --hw-trace-cyan: 56 189 248;
+  --hw-trace-amber: 245 158 11;
+  --hw-trace-red: 239 68 68;
+  --hw-pulse-mint: 187 247 208;
+  --hw-pulse-cyan: 125 211 252;
+  --hw-pulse-amber: 253 224 71;
+  --hw-pulse-red: 252 165 165;
+  --hw-grid-dot: 148 163 184;
 }
 
 @layer base {
@@ -115,6 +132,166 @@ dialog::backdrop {
   border-radius: 999px;
 }
 
+/* V2 Hardware module depth, machined surfaces, and PCB trace pulse animations */
+.hw-chassis-surface {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hw-chassis-elevated) / 0.96) 0%,
+    rgb(var(--hw-chassis) / 0.98) 18%,
+    rgb(var(--hw-chassis) / 1) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--border-color) / 0.14),
+    0 12px 28px rgb(var(--hw-oled) / 0.45);
+}
+
+.hw-pod-surface {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--hw-chassis) / 0.98) 0%,
+    rgb(var(--hw-chassis-elevated) / 0.95) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--border-color) / 0.12),
+    4px 8px 18px rgb(var(--hw-oled) / 0.35);
+}
+
+.hw-oled-bay {
+  background-color: rgb(var(--hw-oled));
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 0.45),
+    0 1px 0 rgb(var(--border-color) / 0.08);
+}
+
+.hw-no-signal-grid {
+  background-image: radial-gradient(
+    rgb(var(--hw-grid-dot) / 0.14) 1px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+}
+
+.hw-lens-optic {
+  background: radial-gradient(
+    circle at 38% 35%,
+    rgb(var(--hw-trace-cyan) / 0.85) 0%,
+    rgb(var(--hw-trace-cyan) / 0.35) 36%,
+    rgb(var(--hw-oled) / 0.95) 72%
+  );
+  box-shadow:
+    inset 0 0 6px rgb(var(--hw-trace-cyan) / 0.45),
+    0 0 10px rgb(var(--hw-trace-cyan) / 0.2);
+}
+
+.hw-rotary-knob {
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgb(var(--hw-chassis-elevated)) 0%,
+    rgb(var(--hw-keycap)) 55%,
+    rgb(var(--hw-oled)) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgb(var(--border-color) / 0.2),
+    0 3px 8px rgb(0 0 0 / 0.45);
+}
+
+.hw-knurl-rail {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgb(var(--border-color) / 0.28) 0px,
+    rgb(var(--border-color) / 0.28) 1px,
+    rgb(var(--hw-oled) / 0.8) 1px,
+    rgb(var(--hw-oled) / 0.8) 3px
+  );
+}
+
+.hw-skirt-top {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hw-chassis-elevated) / 0.56) 0%,
+    rgb(var(--hw-skirt) / 0.82) 78%,
+    rgb(var(--hw-oled) / 0.88) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--border-color) / 0.26),
+    inset 1px 0 0 rgb(var(--border-color) / 0.1),
+    inset -1px 0 0 rgb(var(--border-color) / 0.1);
+}
+
+.hw-skirt-bottom {
+  background: linear-gradient(
+    0deg,
+    rgb(var(--hw-chassis-elevated) / 0.52) 0%,
+    rgb(var(--hw-skirt) / 0.82) 78%,
+    rgb(var(--hw-oled) / 0.88) 100%
+  );
+  box-shadow:
+    inset 0 -1px 0 rgb(var(--border-color) / 0.24),
+    inset 1px 0 0 rgb(var(--border-color) / 0.1),
+    inset -1px 0 0 rgb(var(--border-color) / 0.1);
+}
+
+@keyframes pcb-trace-pulse {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.pcb-trace-pulse {
+  stroke-dasharray: 14 100;
+  stroke-dashoffset: 14;
+  animation-name: pcb-trace-pulse;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.pcb-trace-pulse-normal {
+  animation-duration: 4.6s;
+}
+
+.pcb-trace-pulse-override {
+  animation-duration: 1.8s;
+}
+
+.pcb-trace-pulse-error {
+  animation-duration: 2.6s;
+}
+
+.pcb-trace-delay-1 {
+  animation-delay: -1.5s;
+}
+
+.pcb-trace-delay-2 {
+  animation-delay: -2.9s;
+}
+
+.pcb-glow-mint {
+  filter:
+    drop-shadow(0 0 3px rgb(var(--hw-pulse-mint) / 0.95))
+    drop-shadow(0 0 7px rgb(var(--hw-trace-mint) / 0.7));
+}
+
+.pcb-glow-cyan {
+  filter:
+    drop-shadow(0 0 3px rgb(var(--hw-pulse-cyan) / 0.95))
+    drop-shadow(0 0 7px rgb(var(--hw-trace-cyan) / 0.7));
+}
+
+.pcb-glow-amber {
+  filter:
+    drop-shadow(0 0 3px rgb(var(--hw-pulse-amber) / 0.95))
+    drop-shadow(0 0 7px rgb(var(--hw-trace-amber) / 0.75));
+}
+
+.pcb-glow-red {
+  filter:
+    drop-shadow(0 0 3px rgb(var(--hw-pulse-red) / 0.95))
+    drop-shadow(0 0 7px rgb(var(--hw-trace-red) / 0.75));
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -123,5 +300,10 @@ dialog::backdrop {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .pcb-trace-pulse {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }

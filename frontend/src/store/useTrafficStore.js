@@ -5,6 +5,11 @@ import {
   setStoredToken,
   setUnauthorizedHandler,
 } from '../api/client';
+import {
+  getStoredUiVersion,
+  normalizeUiVersion,
+  setStoredUiVersion,
+} from '../lib/uiVersion';
 
 let activeSocket = null;
 let reconnectTimer = null;
@@ -32,6 +37,7 @@ export const useTrafficStore = create((set, get) => {
     health: null,
     user: null,
     token: getStoredToken(),
+    uiVersion: getStoredUiVersion(),
     cycle: null,
     cycleReceivedAt: null,
     cycleHistory: [],
@@ -59,6 +65,12 @@ export const useTrafficStore = create((set, get) => {
       set((state) => ({
         notices: state.notices.filter((item) => item.id !== id),
       }));
+    },
+
+    setUiVersion(version) {
+      const normalized = normalizeUiVersion(version);
+      setStoredUiVersion(normalized);
+      set({ uiVersion: normalized });
     },
 
     async refreshHealth() {

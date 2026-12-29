@@ -5,6 +5,7 @@ import HeaderBar from './components/HeaderBar';
 import HistoryAuditTabs from './components/HistoryAuditTabs';
 import IntersectionVisualizer from './components/IntersectionVisualizer';
 import LaneGrid from './components/LaneGrid';
+import LaneGridV2 from './components/v2/LaneGridV2';
 import LoginDialog from './components/LoginDialog';
 import OperatorControls from './components/OperatorControls';
 import ToastStack from './components/ToastStack';
@@ -12,6 +13,7 @@ import { useTrafficStore } from './store/useTrafficStore';
 
 export default function App() {
   const [loginOpen, setLoginOpen] = useState(false);
+  const uiVersion = useTrafficStore((s) => s.uiVersion);
 
   useEffect(() => {
     const store = useTrafficStore.getState();
@@ -22,7 +24,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-base text-primary">
+    <div className="min-h-screen bg-base text-primary" data-ui={uiVersion}>
       <HeaderBar onOpenLogin={() => setLoginOpen(true)} />
 
       <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -37,7 +39,7 @@ export default function App() {
           </div>
         </div>
 
-        <LaneGrid />
+        {uiVersion === 'v2' ? <LaneGridV2 /> : <LaneGrid />}
 
         <HistoryAuditTabs />
 

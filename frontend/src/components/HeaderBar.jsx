@@ -34,6 +34,8 @@ export default function HeaderBar({ onOpenLogin }) {
   const user = useTrafficStore((s) => s.user);
   const cycle = useTrafficStore((s) => s.cycle);
   const config = useTrafficStore((s) => s.config);
+  const uiVersion = useTrafficStore((s) => s.uiVersion);
+  const setUiVersion = useTrafficStore((s) => s.setUiVersion);
   const logout = useTrafficStore((s) => s.logout);
 
   const junctionId = config?.junction_id || cycle?.junction_id || DEFAULT_JUNCTION_ID;
@@ -67,6 +69,34 @@ export default function HeaderBar({ onOpenLogin }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            role="group"
+            aria-label="Interface version"
+            className="inline-flex items-center rounded-lg border border-line/20 bg-inset p-0.5"
+          >
+            {[
+              { id: 'v1', label: 'V1' },
+              { id: 'v2', label: 'V2' },
+            ].map((option) => {
+              const active = uiVersion === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setUiVersion(option.id)}
+                  className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wide transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+                    active
+                      ? 'bg-accent/20 text-accent shadow-sm'
+                      : 'text-muted hover:text-primary'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${wsMeta.classes}`}
           >
