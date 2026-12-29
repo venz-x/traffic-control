@@ -3,6 +3,7 @@ import AdminConfigPanel from './components/AdminConfigPanel';
 import AlertBanners from './components/AlertBanners';
 import HeaderBar from './components/HeaderBar';
 import HistoryAuditTabs from './components/HistoryAuditTabs';
+import HistoryAuditTabsV2 from './components/v2/HistoryAuditTabsV2';
 import IntersectionVisualizer from './components/IntersectionVisualizer';
 import LaneGrid from './components/LaneGrid';
 import LaneGridV2 from './components/v2/LaneGridV2';
@@ -41,7 +42,7 @@ export default function App() {
 
         {uiVersion === 'v2' ? <LaneGridV2 /> : <LaneGrid />}
 
-        <HistoryAuditTabs />
+        {uiVersion === 'v2' ? <HistoryAuditTabsV2 /> : <HistoryAuditTabs />}
 
         <AdminConfigPanel />
       </main>

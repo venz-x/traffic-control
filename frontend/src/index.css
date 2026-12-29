@@ -47,6 +47,7 @@
   --hw-pulse-amber: 253 224 71;
   --hw-pulse-red: 252 165 165;
   --hw-grid-dot: 148 163 184;
+  --hw-conduit: 52 60 74;
 }
 
 @layer base {
@@ -292,6 +293,93 @@ dialog::backdrop {
     drop-shadow(0 0 7px rgb(var(--hw-trace-red) / 0.75));
 }
 
+/* V2 Recorder stub antenna & double-walled U-shaped under-chassis conduit */
+.hw-antenna-stub {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--hw-oled) / 0.96) 0%,
+    rgb(var(--hw-conduit) / 0.95) 45%,
+    rgb(var(--border-color) / 0.42) 82%,
+    rgb(var(--hw-chassis) / 0.95) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--border-color) / 0.35),
+    0 2px 6px rgb(0 0 0 / 0.45);
+}
+
+.hw-flank-tab {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hw-chassis-elevated) / 0.92) 0%,
+    rgb(var(--hw-keycap) / 0.98) 50%,
+    rgb(var(--hw-oled) / 0.92) 100%
+  );
+  box-shadow:
+    inset 1px 1px 0 rgb(var(--border-color) / 0.16),
+    -2px 2px 6px rgb(0 0 0 / 0.35);
+}
+
+.hw-thumbwheel-left {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgb(var(--hw-oled) / 0.62) 0%,
+      rgb(var(--hw-chassis-elevated) / 0.12) 28%,
+      rgb(var(--border-color) / 0.14) 50%,
+      rgb(var(--hw-chassis-elevated) / 0.12) 72%,
+      rgb(var(--hw-oled) / 0.68) 100%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgb(var(--border-color) / 0.32) 0px,
+      rgb(var(--border-color) / 0.32) 2px,
+      rgb(var(--hw-oled) / 0.92) 2px,
+      rgb(var(--hw-oled) / 0.92) 5px
+    );
+  box-shadow:
+    inset 1px 0 0 rgb(var(--border-color) / 0.2),
+    -3px 4px 10px rgb(0 0 0 / 0.45);
+}
+
+.hw-conduit-pipe {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hw-oled) / 0.95) 0%,
+    rgb(var(--hw-conduit) / 0.72) 55%,
+    rgb(var(--hw-chassis-elevated) / 0.85) 100%
+  );
+  box-shadow:
+    inset 0 -1px 0 rgb(var(--border-color) / 0.16),
+    0 8px 18px rgb(var(--hw-oled) / 0.42);
+}
+
+.hw-conduit-track {
+  container-type: inline-size;
+}
+
+@keyframes hw-conduit-flow {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(calc(100cqi + 100%));
+  }
+}
+
+.hw-conduit-packet {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--hw-trace-cyan) / 0.25) 18%,
+    rgb(var(--hw-trace-cyan) / 0.92) 52%,
+    rgb(var(--hw-pulse-mint) / 0.98) 80%,
+    transparent 100%
+  );
+  filter: drop-shadow(0 0 5px rgb(var(--hw-trace-cyan) / 0.7));
+  animation: hw-conduit-flow 3.8s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -302,7 +390,8 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 
-  .pcb-trace-pulse {
+  .pcb-trace-pulse,
+  .hw-conduit-packet {
     animation: none !important;
     opacity: 0 !important;
   }
