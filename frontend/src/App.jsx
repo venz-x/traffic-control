@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AdminConfigPanel from './components/AdminConfigPanel';
+import AdminConfigPanelV2 from './components/v2/AdminConfigPanelV2';
 import AlertBanners from './components/AlertBanners';
 import HeaderBar from './components/HeaderBar';
 import HistoryAuditTabs from './components/HistoryAuditTabs';
@@ -44,7 +45,7 @@ export default function App() {
 
         {uiVersion === 'v2' ? <HistoryAuditTabsV2 /> : <HistoryAuditTabs />}
 
-        <AdminConfigPanel />
+        {uiVersion === 'v2' ? <AdminConfigPanelV2 /> : <AdminConfigPanel />}
       </main>
 
       <LoginDialog open={loginOpen} onClose={() => setLoginOpen(false)} />
