@@ -210,7 +210,7 @@ export default function LandingHero({
         </div>
       </div>
 
-      {/* Bottom Connector Output Port (OUT-01 // PIPELINE BUS) for Patch 12 */}
+      {/* Bottom Connector Output Port (OUT-01 // PIPELINE BUS) */}
       <div className="flex flex-col items-center">
         <div className="flex items-center gap-2.5 rounded-b-lg border border-t-0 border-line/25 bg-hw-chassis px-4 py-1.5">
           <span
@@ -225,10 +225,6 @@ export default function LandingHero({
             className="h-2 w-2 rounded-sm border border-line/30 bg-hw-oled"
           />
         </div>
-        <div
-          aria-hidden="true"
-          className="h-8 w-px bg-line/30"
-        />
       </div>
     </section>
   );

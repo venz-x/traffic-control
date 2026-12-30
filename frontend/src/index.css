@@ -550,6 +550,196 @@ dialog::backdrop {
   box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.38);
 }
 
+/* Patch 12: Translucent Green Containment-Fluid Glass Conduit & Matte Flanks (no outer neon halo) */
+.hw-fluid-collar {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--hw-oled) / 0.96) 0%,
+    rgb(var(--hw-chassis-elevated) / 0.98) 28%,
+    rgb(var(--hw-chassis) / 0.98) 68%,
+    rgb(var(--hw-oled) / 0.96) 100%
+  );
+  border: 1px solid rgb(var(--border-color) / 0.32);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--border-color) / 0.22),
+    inset 0 -1px 0 rgb(var(--hw-oled) / 0.75);
+}
+
+.hw-fluid-pipe-v {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--hw-oled) / 0.94) 0%,
+    rgb(var(--hw-oled) / 0.9) 14%,
+    rgb(var(--accent) / 0.44) 24%,
+    rgb(var(--hw-trace-mint) / 0.56) 40%,
+    rgb(var(--accent) / 0.42) 72%,
+    rgb(var(--hw-oled) / 0.92) 88%,
+    rgb(var(--hw-oled) / 0.95) 100%
+  );
+  border-left: 1px solid rgb(var(--border-color) / 0.36);
+  border-right: 1px solid rgb(var(--border-color) / 0.36);
+}
+
+.hw-fluid-glass-specular-v {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hw-pulse-mint) / 0.32) 0%,
+    rgb(var(--hw-pulse-mint) / 0.18) 50%,
+    rgb(var(--hw-pulse-mint) / 0.32) 100%
+  );
+}
+
+.hw-fluid-track-h {
+  container-type: inline-size;
+}
+
+@keyframes hw-fluid-travel-down {
+  0% {
+    transform: translate3d(0, -10px, 0) scale(0.85);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, var(--fluid-span-y, 64px), 0) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes hw-fluid-travel-right {
+  0% {
+    transform: translate3d(-10px, -50%, 0) scale(0.85);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  84% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(100cqi + 6px), -50%, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes hw-fluid-travel-left {
+  0% {
+    transform: translate3d(calc(100cqi + 6px), -50%, 0) scale(0.85);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  84% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-10px, -50%, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+.hw-fluid-bubble {
+  border-radius: 9999px;
+  background-color: rgb(var(--hw-pulse-mint) / 0.52);
+  border: 1px solid rgb(var(--hw-pulse-mint) / 0.78);
+  will-change: transform, opacity;
+}
+
+.hw-fluid-bubble-down {
+  animation: hw-fluid-travel-down 2.8s linear infinite;
+}
+
+.hw-fluid-bubble-right {
+  animation: hw-fluid-travel-right 3.2s linear infinite;
+}
+
+.hw-fluid-bubble-left {
+  animation: hw-fluid-travel-left 3.2s linear infinite;
+}
+
+.hw-fluid-streak {
+  border-radius: 9999px;
+  will-change: transform, opacity;
+}
+
+.hw-fluid-streak-v {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgb(var(--hw-trace-mint) / 0.5) 50%,
+    transparent 100%
+  );
+  animation: hw-fluid-travel-down 3.4s linear infinite;
+}
+
+.hw-fluid-streak-right {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--hw-trace-mint) / 0.48) 50%,
+    transparent 100%
+  );
+  animation: hw-fluid-travel-right 3.8s linear infinite;
+}
+
+.hw-fluid-streak-left {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--hw-trace-mint) / 0.48) 50%,
+    transparent 100%
+  );
+  animation: hw-fluid-travel-left 3.8s linear infinite;
+}
+
+/* Distinct matte outer flank hardware profiles for Patch 12 stages */
+.hw-optical-rail {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hw-chassis-elevated) / 0.92) 0%,
+    rgb(var(--hw-chassis) / 0.98) 52%,
+    rgb(var(--hw-skirt) / 0.96) 100%
+  );
+  box-shadow: inset 1px 1px 0 rgb(var(--border-color) / 0.14);
+}
+
+.hw-heatsink-fin {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgb(var(--hw-chassis-elevated) / 0.88) 0px,
+    rgb(var(--hw-chassis-elevated) / 0.88) 4px,
+    rgb(var(--hw-oled) / 0.95) 4px,
+    rgb(var(--hw-oled) / 0.95) 8px
+  );
+}
+
+/* Restrained matte LED segments (no outer glow) for Stage 2 PCU comparator */
+.hw-led-matte-off {
+  background-color: rgb(var(--hw-keycap) / 0.68);
+  border: 1px solid rgb(var(--border-color) / 0.12);
+}
+
+.hw-led-matte-low {
+  background-color: rgb(var(--hw-trace-mint) / 0.85);
+  border: 1px solid rgb(var(--hw-pulse-mint) / 0.45);
+}
+
+.hw-led-matte-mid {
+  background-color: rgb(var(--hw-trace-amber) / 0.88);
+  border: 1px solid rgb(var(--hw-pulse-amber) / 0.45);
+}
+
+.hw-led-matte-high {
+  background-color: rgb(var(--signal-red) / 0.88);
+  border: 1px solid rgb(var(--hw-pulse-red) / 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -565,6 +755,12 @@ dialog::backdrop {
   .hw-timer-particle {
     animation: none !important;
     opacity: 0 !important;
+  }
+
+  .hw-fluid-bubble,
+  .hw-fluid-streak {
+    animation: none !important;
+    opacity: 0.35 !important;
   }
 
   .hw-radar-sweep {
