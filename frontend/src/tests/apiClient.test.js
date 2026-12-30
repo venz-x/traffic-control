@@ -72,4 +72,36 @@ describe('api client auth & 401 handling', () => {
     });
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
+
+  it('sends FormData without JSON Content-Type for lane clip upload and supports clip CRUD', async () => {
+    const mockFile = new Blob(['mp4-bytes'], { type: 'video/mp4' });
+    const mockFetch = vi.fn(async (url, init) => {
+      if (url === '/api/config/clips' && init.method === 'GET') {
+        expect(init.headers.Authorization).toBe('Bearer admin-jwt');
+        return makeJsonResponse(200, { clips: {} });
+      }
+      if (url === '/api/config/clips/north' && init.method === 'POST') {
+        expect(init.headers.Authorization).toBe('Bearer admin-jwt');
+        expect(init.headers['Content-Type']).toBeUndefined();
+        expect(init.body instanceof FormData).toBe(true);
+        return makeJsonResponse(200, { clips: {}, updated_lane: 'north' });
+      }
+      if (url === '/api/config/clips/north' && init.method === 'DELETE') {
+        expect(init.headers.Authorization).toBe('Bearer admin-jwt');
+        return makeJsonResponse(200, { clips: {}, updated_lane: 'north' });
+      }
+      if (url === '/api/config/clips' && init.method === 'DELETE') {
+        expect(init.headers.Authorization).toBe('Bearer admin-jwt');
+        return makeJsonResponse(200, { clips: {}, updated_lane: null });
+      }
+      throw new Error(`Unexpected request: ${init.method} ${url}`);
+    });
+
+    await api.getLaneClips('admin-jwt', mockFetch);
+    const uploaded = await api.uploadLaneClip('north', mockFile, 'admin-jwt', mockFetch);
+    expect(uploaded.updated_lane).toBe('north');
+    await api.deleteLaneClip('north', 'admin-jwt', mockFetch);
+    await api.clearAllLaneClips('admin-jwt', mockFetch);
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+  });
 });

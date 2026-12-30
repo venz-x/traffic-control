@@ -91,6 +91,12 @@ export const useTrafficStore = create((set, get) => {
       set({ uiVersion: normalized });
     },
 
+    bumpSnapshotVersion() {
+      set((state) => ({
+        snapshotVersion: Math.max(Date.now(), (state.snapshotVersion || 0) + 1),
+      }));
+    },
+
     async refreshHealth() {
       try {
         const health = await api.getHealth();

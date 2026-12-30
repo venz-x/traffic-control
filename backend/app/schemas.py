@@ -208,3 +208,17 @@ class JunctionConfigResponse(BaseModel):
     @classmethod
     def from_orm_model(cls, config: JunctionConfig) -> JunctionConfigResponse:
         return cls.model_validate(config)
+
+
+class LaneClipStatusSchema(BaseModel):
+    lane: LaneLiteral
+    present: bool
+    filename: str
+    size_bytes: int
+    updated_at: datetime | None = None
+    snapshot_present: bool
+
+
+class LaneClipsStatusResponse(BaseModel):
+    clips: dict[LaneLiteral, LaneClipStatusSchema]
+    updated_lane: LaneLiteral | None = None

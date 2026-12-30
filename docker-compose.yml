@@ -38,7 +38,7 @@ services:
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-480}
       YOLO_WEIGHTS_PATH: /data/weights/yolo26n.pt
       YOLO_CONFIG_DIR: /data/weights/ultralytics
-      CLIPS_DIR: /app/ml/clips
+      CLIPS_DIR: /data/ml/clips
       SNAPSHOTS_DIR: /data/ml/snapshots
       TIMING_CONFIG_PATH: /app/ml/config/timing_config.json
       ZONES_CONFIG_PATH: /data/ml/zones.json

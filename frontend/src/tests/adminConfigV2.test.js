@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_LED_SEGMENTS,
+  MAX_CLIP_UPLOAD_BYTES,
   MAX_PCU_WEIGHT,
   clampNormalizedCoord,
   computePcuComparator,
+  formatClipFileSize,
   segmentToPcuWeight,
+  summarizeClipReadiness,
+  validateClipUploadFile,
 } from '../lib/adminConfigV2';
 
 describe('computePcuComparator', () => {
@@ -146,5 +150,80 @@ describe('clampNormalizedCoord', () => {
     expect(clampNormalizedCoord(1.75)).toBe(1);
     expect(clampNormalizedCoord(0.123456)).toBe(0.1235);
     expect(clampNormalizedCoord(Number.NaN)).toBe(0);
+  });
+});
+
+describe('formatClipFileSize', () => {
+  it('formats zero, bytes, kilobytes, and megabytes cleanly', () => {
+    expect(formatClipFileSize(0)).toBe('0 B');
+    expect(formatClipFileSize(-12)).toBe('0 B');
+    expect(formatClipFileSize(Number.NaN)).toBe('0 B');
+    expect(formatClipFileSize(512)).toBe('512 B');
+    expect(formatClipFileSize(612 * 1024)).toBe('612 KB');
+    expect(formatClipFileSize(Math.round(4.2 * 1024 * 1024))).toBe('4.2 MB');
+  });
+});
+
+describe('validateClipUploadFile', () => {
+  it('accepts valid non-empty .mp4 files up to the 100 MB cap (case-insensitive)', () => {
+    expect(
+      validateClipUploadFile({ name: 'north_feed.mp4', size: 1024 * 540 })
+    ).toEqual({ valid: true, error: null });
+    expect(
+      validateClipUploadFile({ name: 'SOUTH_CAM.MP4', size: MAX_CLIP_UPLOAD_BYTES })
+    ).toEqual({ valid: true, error: null });
+  });
+
+  it('rejects missing, non-mp4, empty, and oversized files with clear messages', () => {
+    expect(validateClipUploadFile(null).valid).toBe(false);
+    expect(
+      validateClipUploadFile({ name: 'clip.avi', size: 4096 })
+    ).toMatchObject({ valid: false });
+    expect(
+      validateClipUploadFile({ name: 'empty.mp4', size: 0 })
+    ).toMatchObject({ valid: false });
+    expect(
+      validateClipUploadFile({
+        name: 'oversized.mp4',
+        size: MAX_CLIP_UPLOAD_BYTES + 1,
+      })
+    ).toMatchObject({ valid: false });
+  });
+});
+
+describe('summarizeClipReadiness', () => {
+  it('counts loaded clips strictly across canonical 4 lanes', () => {
+    expect(summarizeClipReadiness(null)).toEqual({
+      loadedCount: 0,
+      totalCount: 4,
+      allLoaded: false,
+    });
+
+    expect(
+      summarizeClipReadiness({
+        north: { present: true },
+        south: { present: false },
+        east: { present: true },
+        west: { present: false },
+        diagonal: { present: true },
+      })
+    ).toEqual({
+      loadedCount: 2,
+      totalCount: 4,
+      allLoaded: false,
+    });
+
+    expect(
+      summarizeClipReadiness({
+        north: { present: true },
+        south: { present: true },
+        east: { present: true },
+        west: { present: true },
+      })
+    ).toEqual({
+      loadedCount: 4,
+      totalCount: 4,
+      allLoaded: true,
+    });
   });
 });

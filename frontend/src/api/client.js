@@ -204,6 +204,37 @@ export const api = {
     });
   },
 
+  getLaneClips(token, fetchImpl) {
+    return request('/api/config/clips', { token, fetchImpl });
+  },
+
+  uploadLaneClip(lane, file, token, fetchImpl) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return request(`/api/config/clips/${encodeURIComponent(lane)}`, {
+      method: 'POST',
+      token,
+      body: formData,
+      fetchImpl,
+    });
+  },
+
+  deleteLaneClip(lane, token, fetchImpl) {
+    return request(`/api/config/clips/${encodeURIComponent(lane)}`, {
+      method: 'DELETE',
+      token,
+      fetchImpl,
+    });
+  },
+
+  clearAllLaneClips(token, fetchImpl) {
+    return request('/api/config/clips', {
+      method: 'DELETE',
+      token,
+      fetchImpl,
+    });
+  },
+
   getSnapshotUrl(lane, version) {
     const base = `/api/snapshots/${encodeURIComponent(lane)}`;
     return version ? `${base}?t=${encodeURIComponent(version)}` : base;
@@ -214,3 +245,11 @@ export const api = {
     return `${protocol}//${window.location.host}/ws/cycles`;
   },
 };
+
+export const getLaneClips = (token, fetchImpl) => api.getLaneClips(token, fetchImpl);
+export const uploadLaneClip = (lane, file, token, fetchImpl) =>
+  api.uploadLaneClip(lane, file, token, fetchImpl);
+export const deleteLaneClip = (lane, token, fetchImpl) =>
+  api.deleteLaneClip(lane, token, fetchImpl);
+export const clearAllLaneClips = (token, fetchImpl) =>
+  api.clearAllLaneClips(token, fetchImpl);

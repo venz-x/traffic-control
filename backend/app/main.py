@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.app.config import settings
 from backend.app.database import SessionLocal, engine, get_db
-from backend.app.routers import auth, cycles, overrides, zones
+from backend.app.routers import auth, clips, cycles, overrides, zones
 from backend.app.seed import seed_defaults
 from backend.app.ws import ConnectionManager
 from ml.detector import VehicleDetector
@@ -113,6 +113,7 @@ def create_app(
         application.dependency_overrides[get_db] = _override_get_db
 
     application.include_router(auth.router)
+    application.include_router(clips.router)
     application.include_router(cycles.router)
     application.include_router(overrides.router)
     application.include_router(zones.router)
