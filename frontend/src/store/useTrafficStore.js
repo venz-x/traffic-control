@@ -16,6 +16,7 @@ let reconnectTimer = null;
 let wsGeneration = 0;
 let reconnectAttempt = 0;
 let noticeCounter = 0;
+let authHydrationPromise = null;
 
 function clearReconnectTimer() {
   if (reconnectTimer !== null) {
@@ -24,10 +25,26 @@ function clearReconnectTimer() {
   }
 }
 
+function closeSocketSafely(socket) {
+  if (!socket) return;
+  socket.onopen = null;
+  socket.onmessage = null;
+  socket.onerror = null;
+  socket.onclose = null;
+  try {
+    socket.close();
+  } catch {
+    // Ignore close errors on stale or already-closed sockets
+  }
+}
+
 export const useTrafficStore = create((set, get) => {
+  const initialToken = getStoredToken();
+
   setUnauthorizedHandler(() => {
     const hadSession = Boolean(get().token || get().user);
-    set({ token: null, user: null });
+    set({ token: null, user: null, authChecked: true });
+    get().disconnectWs();
     if (hadSession) {
       get().pushNotice('warning', 'Session expired. Please sign in again.');
     }
@@ -36,7 +53,8 @@ export const useTrafficStore = create((set, get) => {
   return {
     health: null,
     user: null,
-    token: getStoredToken(),
+    token: initialToken,
+    authChecked: !initialToken,
     uiVersion: getStoredUiVersion(),
     cycle: null,
     cycleReceivedAt: null,
@@ -100,28 +118,55 @@ export const useTrafficStore = create((set, get) => {
       }
     },
 
-    async bootstrap() {
+    async hydrateAuth() {
       const token = get().token;
-      const tasks = [
+      if (!token) {
+        set({ user: null, authChecked: true });
+        return null;
+      }
+
+      if (get().user) {
+        set({ authChecked: true });
+        return get().user;
+      }
+
+      if (authHydrationPromise) {
+        return authHydrationPromise;
+      }
+
+      authHydrationPromise = api
+        .getMe(token)
+        .then((user) => {
+          if (get().token === token) {
+            set({ user, authChecked: true });
+          } else {
+            set({ authChecked: true });
+          }
+          return user;
+        })
+        .catch(() => {
+          setStoredToken(null);
+          set({ token: null, user: null, authChecked: true });
+          return null;
+        })
+        .finally(() => {
+          authHydrationPromise = null;
+        });
+
+      return authHydrationPromise;
+    },
+
+    async bootstrapDashboard() {
+      get().connectWs();
+      await Promise.allSettled([
         get().refreshHealth(),
         get().refreshCycleHistory(20),
         get().refreshOverrideHistory(20),
-      ];
+      ]);
+    },
 
-      if (token) {
-        tasks.push(
-          api
-            .getMe(token)
-            .then((user) => set({ user }))
-            .catch(() => {
-              setStoredToken(null);
-              set({ token: null, user: null });
-            })
-        );
-      }
-
-      get().connectWs();
-      await Promise.allSettled(tasks);
+    async bootstrap() {
+      await Promise.allSettled([get().hydrateAuth(), get().bootstrapDashboard()]);
     },
 
     connectWs() {
@@ -130,11 +175,7 @@ export const useTrafficStore = create((set, get) => {
       const currentGen = wsGeneration;
 
       if (activeSocket) {
-        try {
-          activeSocket.close();
-        } catch {
-          // Ignore close errors on stale sockets
-        }
+        closeSocketSafely(activeSocket);
         activeSocket = null;
       }
 
@@ -151,7 +192,7 @@ export const useTrafficStore = create((set, get) => {
 
       socket.onopen = () => {
         if (currentGen !== wsGeneration) {
-          socket.close();
+          closeSocketSafely(socket);
           return;
         }
         reconnectAttempt = 0;
@@ -212,13 +253,10 @@ export const useTrafficStore = create((set, get) => {
 
     disconnectWs() {
       wsGeneration += 1;
+      reconnectAttempt = 0;
       clearReconnectTimer();
       if (activeSocket) {
-        try {
-          activeSocket.close();
-        } catch {
-          // Ignore close errors during unmount
-        }
+        closeSocketSafely(activeSocket);
         activeSocket = null;
       }
     },
@@ -226,14 +264,15 @@ export const useTrafficStore = create((set, get) => {
     async login(username, password) {
       const response = await api.login(username, password);
       setStoredToken(response.access_token);
-      set({ token: response.access_token, user: response.user });
+      set({ token: response.access_token, user: response.user, authChecked: true });
       get().pushNotice('success', `Signed in as ${response.user.username} (${response.user.role}).`);
       return response.user;
     },
 
     logout() {
       setStoredToken(null);
-      set({ token: null, user: null });
+      set({ token: null, user: null, authChecked: true });
+      get().disconnectWs();
       get().pushNotice('info', 'Signed out.');
     },
 

@@ -495,6 +495,61 @@ dialog::backdrop {
   will-change: transform, opacity;
 }
 
+/* Front Page Foundation: matte 1U rack-mount surfaces (strictly minimal/no glow) */
+.hw-landing-dot-grid {
+  background-image: radial-gradient(
+    rgb(var(--hw-grid-dot) / 0.12) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+.hw-rack-ear {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hw-chassis-elevated) / 0.92) 0%,
+    rgb(var(--hw-chassis) / 0.98) 100%
+  );
+  box-shadow: inset 0 1px 0 rgb(var(--border-color) / 0.16);
+}
+
+.hw-rack-faceplate {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hw-chassis-elevated) / 0.94) 0%,
+    rgb(var(--hw-chassis) / 0.99) 24%,
+    rgb(var(--hw-chassis) / 1) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--border-color) / 0.14),
+    inset 0 -1px 0 rgb(var(--hw-oled) / 0.65);
+}
+
+.hw-rack-rivet {
+  background: radial-gradient(
+    circle at 42% 38%,
+    rgb(var(--border-color) / 0.36) 0%,
+    rgb(var(--hw-keycap) / 0.95) 45%,
+    rgb(var(--hw-oled) / 1) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgb(var(--border-color) / 0.22);
+}
+
+.hw-rack-slot {
+  background-color: rgb(var(--hw-oled));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.55);
+}
+
+.hw-matte-panel {
+  background-color: rgb(var(--hw-chassis));
+  box-shadow: inset 0 1px 0 rgb(var(--border-color) / 0.12);
+}
+
+.hw-matte-oled {
+  background-color: rgb(var(--hw-oled));
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.38);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
