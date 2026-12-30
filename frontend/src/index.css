@@ -446,6 +446,55 @@ dialog::backdrop {
   margin: 0;
 }
 
+/* V2 Intersection Radar Scope & Particle Timer Bar */
+@keyframes hw-radar-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hw-radar-sweep {
+  animation: hw-radar-sweep 4.8s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.hw-radar-sweep-static {
+  transform: rotate(36deg);
+  transform-origin: center;
+}
+
+.hw-timer-fill {
+  container-type: inline-size;
+}
+
+@keyframes hw-timer-particle {
+  0% {
+    transform: translate3d(-8px, -50%, 0) scale(0.75);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(100cqi + 4px), -50%, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+.hw-timer-particle {
+  background-color: rgb(var(--hw-pulse-mint));
+  box-shadow: 0 0 6px rgb(var(--hw-pulse-mint) / 0.95);
+  animation: hw-timer-particle 2.2s linear infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -457,8 +506,14 @@ dialog::backdrop {
   }
 
   .pcb-trace-pulse,
-  .hw-conduit-packet {
+  .hw-conduit-packet,
+  .hw-timer-particle {
     animation: none !important;
     opacity: 0 !important;
+  }
+
+  .hw-radar-sweep {
+    animation: none !important;
+    transform: rotate(36deg) !important;
   }
 }

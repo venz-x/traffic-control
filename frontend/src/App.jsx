@@ -6,6 +6,7 @@ import HeaderBar from './components/HeaderBar';
 import HistoryAuditTabs from './components/HistoryAuditTabs';
 import HistoryAuditTabsV2 from './components/v2/HistoryAuditTabsV2';
 import IntersectionVisualizer from './components/IntersectionVisualizer';
+import IntersectionVisualizerV2 from './components/v2/IntersectionVisualizerV2';
 import LaneGrid from './components/LaneGrid';
 import LaneGridV2 from './components/v2/LaneGridV2';
 import LoginDialog from './components/LoginDialog';
@@ -34,7 +35,7 @@ export default function App() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <IntersectionVisualizer />
+            {uiVersion === 'v2' ? <IntersectionVisualizerV2 /> : <IntersectionVisualizer />}
           </div>
           <div className="lg:col-span-4">
             <OperatorControls onOpenLogin={() => setLoginOpen(true)} />
