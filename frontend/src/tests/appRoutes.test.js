@@ -10,6 +10,7 @@ describe('APP_ROUTES and normalizeAppPath', () => {
   it('exposes canonical frozen route paths', () => {
     expect(APP_ROUTES).toEqual({
       HOME: '/',
+      DOCS: '/docs',
       LOGIN: '/login',
       DASHBOARD: '/dashboard',
     });
@@ -19,6 +20,11 @@ describe('APP_ROUTES and normalizeAppPath', () => {
   it('normalizes valid paths and strips trailing slashes, query strings, and hashes', () => {
     expect(normalizeAppPath('/')).toBe('/');
     expect(normalizeAppPath('///')).toBe('/');
+    expect(normalizeAppPath('/docs')).toBe('/docs');
+    expect(normalizeAppPath('/docs/')).toBe('/docs');
+    expect(normalizeAppPath('/docs///')).toBe('/docs');
+    expect(normalizeAppPath('/docs#math')).toBe('/docs');
+    expect(normalizeAppPath('/docs/?section=api#api')).toBe('/docs');
     expect(normalizeAppPath('/login')).toBe('/login');
     expect(normalizeAppPath('/login/')).toBe('/login');
     expect(normalizeAppPath('/login///')).toBe('/login');
@@ -145,6 +151,40 @@ describe('resolveProtectedRoute', () => {
         authChecked: true,
       })
     ).toEqual({ route: '/', waitingAuth: false });
+  });
+
+  it('keeps /docs publicly accessible across all auth and hydration states', () => {
+    expect(
+      resolveProtectedRoute({
+        pathname: '/docs',
+        isAuthenticated: false,
+        authChecked: false,
+      })
+    ).toEqual({ route: '/docs', waitingAuth: false });
+
+    expect(
+      resolveProtectedRoute({
+        pathname: '/docs/',
+        isAuthenticated: false,
+        authChecked: true,
+      })
+    ).toEqual({ route: '/docs', waitingAuth: false });
+
+    expect(
+      resolveProtectedRoute({
+        pathname: '/docs#math',
+        isAuthenticated: true,
+        authChecked: false,
+      })
+    ).toEqual({ route: '/docs', waitingAuth: false });
+
+    expect(
+      resolveProtectedRoute({
+        pathname: '/docs',
+        isAuthenticated: true,
+        authChecked: true,
+      })
+    ).toEqual({ route: '/docs', waitingAuth: false });
   });
 });
 

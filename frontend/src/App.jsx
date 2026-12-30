@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import AdminConfigPanel from './components/AdminConfigPanel';
 import AdminConfigPanelV2 from './components/v2/AdminConfigPanelV2';
 import AlertBanners from './components/AlertBanners';
+import DocsPage from './components/docs/DocsPage';
 import HeaderBar from './components/HeaderBar';
 import HistoryAuditTabs from './components/HistoryAuditTabs';
 import HistoryAuditTabsV2 from './components/v2/HistoryAuditTabsV2';
@@ -45,7 +46,10 @@ function getInitialFromDashboard() {
 function getInitialPendingAnchor() {
   if (typeof window === 'undefined') return null;
   const path = normalizeAppPath(window.location.pathname);
-  if (path === APP_ROUTES.HOME && window.location.hash.length > 1) {
+  if (
+    (path === APP_ROUTES.HOME || path === APP_ROUTES.DOCS) &&
+    window.location.hash.length > 1
+  ) {
     return window.location.hash.slice(1);
   }
   return null;
@@ -120,7 +124,10 @@ export default function App() {
       setFromDashboard(
         nextPath === APP_ROUTES.LOGIN && Boolean(event.state?.fromDashboard)
       );
-      if (nextPath === APP_ROUTES.HOME && window.location.hash.length > 1) {
+      if (
+        (nextPath === APP_ROUTES.HOME || nextPath === APP_ROUTES.DOCS) &&
+        window.location.hash.length > 1
+      ) {
         setPendingAnchor(window.location.hash.slice(1));
       } else {
         setPendingAnchor(null);
@@ -209,11 +216,11 @@ export default function App() {
     wasAuthenticatedRef.current = isAuthenticated;
   }, [isAuthenticated, pathname, resolved.route, resolved.waitingAuth]);
 
-  // Execute deferred cross-route anchor scroll after LandingPage mounts
+  // Execute deferred cross-route or initial anchor scroll after Home or Docs mounts
   useEffect(() => {
     if (
       resolved.waitingAuth ||
-      resolved.route !== APP_ROUTES.HOME ||
+      (resolved.route !== APP_ROUTES.HOME && resolved.route !== APP_ROUTES.DOCS) ||
       !pendingAnchor
     ) {
       return undefined;
@@ -261,6 +268,16 @@ export default function App() {
   } else if (resolved.route === APP_ROUTES.HOME) {
     content = (
       <LandingPage
+        currentRoute={resolved.route}
+        isAuthenticated={isAuthenticated}
+        user={user}
+        onNavigate={navigate}
+        onNavigateAnchor={navigateAnchor}
+      />
+    );
+  } else if (resolved.route === APP_ROUTES.DOCS) {
+    content = (
+      <DocsPage
         currentRoute={resolved.route}
         isAuthenticated={isAuthenticated}
         user={user}

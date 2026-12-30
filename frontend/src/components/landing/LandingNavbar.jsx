@@ -104,6 +104,12 @@ export default function LandingNavbar({
     onNavigateAnchor(anchorId);
   };
 
+  const handleDocsClick = (event) => {
+    event.preventDefault();
+    setMobileMenuOpen(false);
+    onNavigate(APP_ROUTES.DOCS);
+  };
+
   const handleDashboardClick = (event) => {
     event.preventDefault();
     setMobileMenuOpen(false);
@@ -163,6 +169,20 @@ export default function LandingNavbar({
                   {item.label}
                 </a>
               ))}
+              <a
+                href={APP_ROUTES.DOCS}
+                onClick={handleDocsClick}
+                aria-current={
+                  currentRoute === APP_ROUTES.DOCS ? 'page' : undefined
+                }
+                className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition ${
+                  currentRoute === APP_ROUTES.DOCS
+                    ? 'border border-accent/45 bg-hw-oled text-primary'
+                    : 'text-secondary hover:bg-hw-keycap hover:text-primary'
+                }`}
+              >
+                Docs
+              </a>
               <a
                 href={getDashboardEntryRoute(isAuthenticated)}
                 onClick={handleDashboardClick}
@@ -267,6 +287,20 @@ export default function LandingNavbar({
                   {item.label}
                 </a>
               ))}
+              <a
+                href={APP_ROUTES.DOCS}
+                onClick={handleDocsClick}
+                aria-current={
+                  currentRoute === APP_ROUTES.DOCS ? 'page' : undefined
+                }
+                className={`rounded-md px-3 py-2 text-[13px] font-medium transition ${
+                  currentRoute === APP_ROUTES.DOCS
+                    ? 'border border-accent/45 bg-hw-oled text-primary'
+                    : 'text-secondary hover:bg-hw-keycap hover:text-primary'
+                }`}
+              >
+                Docs
+              </a>
               <a
                 href={getDashboardEntryRoute(isAuthenticated)}
                 onClick={handleDashboardClick}

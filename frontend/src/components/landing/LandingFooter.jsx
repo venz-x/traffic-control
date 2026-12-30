@@ -1,5 +1,5 @@
 import { Activity } from 'lucide-react';
-import { getDashboardEntryRoute } from '../../lib/appRoutes';
+import { APP_ROUTES, getDashboardEntryRoute } from '../../lib/appRoutes';
 
 const FOOTER_ANCHORS = Object.freeze([
   { id: 'pipeline', label: 'Pipeline' },
@@ -8,6 +8,7 @@ const FOOTER_ANCHORS = Object.freeze([
 ]);
 
 export default function LandingFooter({
+  currentRoute = null,
   isAuthenticated,
   onNavigate,
   onNavigateAnchor,
@@ -15,6 +16,11 @@ export default function LandingFooter({
   const handleAnchorClick = (event, anchorId) => {
     event.preventDefault();
     onNavigateAnchor(anchorId);
+  };
+
+  const handleDocsClick = (event) => {
+    event.preventDefault();
+    onNavigate(APP_ROUTES.DOCS);
   };
 
   const handleDashboardClick = (event) => {
@@ -54,6 +60,20 @@ export default function LandingFooter({
               {item.label}
             </a>
           ))}
+          <a
+            href={APP_ROUTES.DOCS}
+            onClick={handleDocsClick}
+            aria-current={
+              currentRoute === APP_ROUTES.DOCS ? 'page' : undefined
+            }
+            className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+              currentRoute === APP_ROUTES.DOCS
+                ? 'border border-accent/45 bg-hw-oled text-primary'
+                : 'text-secondary hover:bg-hw-keycap hover:text-primary'
+            }`}
+          >
+            Docs
+          </a>
           <a
             href={getDashboardEntryRoute(isAuthenticated)}
             onClick={handleDashboardClick}

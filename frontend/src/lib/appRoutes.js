@@ -1,5 +1,6 @@
 export const APP_ROUTES = Object.freeze({
   HOME: '/',
+  DOCS: '/docs',
   LOGIN: '/login',
   DASHBOARD: '/dashboard',
 });
@@ -7,7 +8,7 @@ export const APP_ROUTES = Object.freeze({
 const VALID_ROUTE_SET = new Set(Object.values(APP_ROUTES));
 
 /**
- * Normalize a pathname string into a supported route ('/', '/login', '/dashboard').
+ * Normalize a pathname string into a supported route ('/', '/docs', '/login', '/dashboard').
  * Strips query strings/hashes, trims trailing slashes, and maps unknown paths safely to '/'.
  */
 export function normalizeAppPath(pathname) {
@@ -30,7 +31,7 @@ export function normalizeAppPath(pathname) {
 
 /**
  * Resolve the canonical route and auth-wait state for the requested pathname.
- * - '/' is always accessible regardless of auth state.
+ * - '/' and '/docs' are always publicly accessible regardless of auth state.
  * - '/dashboard' requires authentication; while authChecked is false, wait without bouncing.
  * - '/login' redirects to '/dashboard' once authenticated.
  */
@@ -41,8 +42,8 @@ export function resolveProtectedRoute({
 } = {}) {
   const normalized = normalizeAppPath(pathname);
 
-  if (normalized === APP_ROUTES.HOME) {
-    return { route: APP_ROUTES.HOME, waitingAuth: false };
+  if (normalized === APP_ROUTES.HOME || normalized === APP_ROUTES.DOCS) {
+    return { route: normalized, waitingAuth: false };
   }
 
   if (normalized === APP_ROUTES.DASHBOARD) {
